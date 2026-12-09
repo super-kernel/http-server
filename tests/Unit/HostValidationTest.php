@@ -157,12 +157,13 @@ final class HostValidationTest extends TestCase
 
         self::assertFalse(RequestContext::has());
         self::assertFalse(ResponseContext::has());
-        self::assertCount(1, $logger->records);
-        self::assertSame($handled ? 'warning' : 'error', $logger->records[0]['level']);
         if ($handled) {
+            self::assertCount(1, $logger->records);
+            self::assertSame('warning', $logger->records[0]['level']);
             self::assertSame('Bad Request', $logger->records[0]['message']);
         } else {
-            self::assertStringStartsWith(HttpException::class . ': Bad Request', $logger->records[0]['message']);
+            // A client error that no handler stops is answered without being reported.
+            self::assertSame([], $logger->records);
         }
     }
 

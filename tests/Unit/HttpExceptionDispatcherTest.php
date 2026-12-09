@@ -660,6 +660,43 @@ final class HttpExceptionDispatcherTest extends TestCase
         ], $exceptions->dispatches);
     }
 
+    /** @return iterable<string, array{int, bool}> */
+    public static function unhandledHttpStatuses(): iterable
+    {
+        yield 'client error' => [
+            404,
+            false,
+        ];
+        yield 'last client error' => [
+            499,
+            false,
+        ];
+        yield 'server error' => [
+            500,
+            true,
+        ];
+        yield 'unavailable' => [
+            503,
+            true,
+        ];
+    }
+
+    /** @throws Throwable When declaration discovery or recovery fails */
+    #[DataProvider('unhandledHttpStatuses')]
+    public function testRecoveryReportsAnUnhandledHttpExceptionOnlyForAServerError(int $status, bool $reported): void
+    {
+        $exceptions = new RecordingExceptionDispatcher();
+        $original = new HttpException($status, 'Status message');
+
+        $response = self::dispatcher([], [], $exceptions)->recover($original, new Response());
+
+        self::assertSame($status, $response->getStatusCode());
+        self::assertSame('Status message', (string) $response->getBody());
+        self::assertSame($reported ? [
+            $original,
+        ] : [], $exceptions->dispatches);
+    }
+
     /** @throws Throwable When declaration discovery or dispatch fails */
     public function testEqualPrioritiesKeepDiscoveryOrderAcrossDifferentMatchingTypes(): void
     {
