@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace SuperKernel\HttpServer\Callbacks;
 
 use Psr\Http\Server\RequestHandlerInterface;
+use SuperKernel\Context\DiagnosticContext;
 use SuperKernel\HttpMessage\Context\RequestContext;
 use SuperKernel\HttpMessage\Context\ResponseContext;
 use SuperKernel\HttpMessage\Response as PsrResponse;
+use SuperKernel\HttpMessage\Uri;
 use SuperKernel\HttpServer\Constants\RequestAttributeName;
 use SuperKernel\HttpServer\Dispatcher\HttpExceptionDispatcher;
 use SuperKernel\HttpServer\Factory\HttpExceptionDispatcherFactory;
@@ -19,6 +21,7 @@ use Swoole\Http\Response;
 use Throwable;
 
 use function is_string;
+use function strtoupper;
 use function trim;
 
 /**
@@ -26,6 +29,12 @@ use function trim;
  */
 final readonly class OnRequestCallback
 {
+    /** The OpenTelemetry attribute for the request method */
+    private const string METHOD_FIELD = 'http.request.method';
+
+    /** The OpenTelemetry attribute for the URI path */
+    private const string PATH_FIELD = 'url.path';
+
     private HttpExceptionDispatcher $httpExceptionDispatcher;
 
     /**
@@ -54,6 +63,7 @@ final readonly class OnRequestCallback
             $initialResponse = new PsrResponse();
 
             try {
+                $this->describe($request);
                 ResponseContext::set($initialResponse);
                 $requestContext = $this->requestAdapter->adapt($request)->withAttribute(
                     RequestAttributeName::Listener->value,
@@ -73,6 +83,27 @@ final readonly class OnRequestCallback
         } finally {
             RequestContext::clear();
             ResponseContext::clear();
+            DiagnosticContext::remove(self::METHOD_FIELD);
+            DiagnosticContext::remove(self::PATH_FIELD);
+        }
+    }
+
+    /**
+     * Names the request in the diagnostic fields from its native request line, so that the log records of a request
+     * that adaptation rejects name it too. The path is percent-encoded as the request URI is and leaves out the query
+     * string, which may carry credentials.
+     */
+    private function describe(Request $request): void
+    {
+        $method = $request->server['request_method'] ?? null;
+        $path = $request->server['request_uri'] ?? null;
+
+        if (is_string($method) && '' !== $method) {
+            DiagnosticContext::set(self::METHOD_FIELD, strtoupper($method));
+        }
+
+        if (is_string($path) && '' !== $path) {
+            DiagnosticContext::set(self::PATH_FIELD, new Uri()->withPath($path)->getPath());
         }
     }
 }

@@ -17,6 +17,7 @@ use ReflectionClass;
 use RuntimeException;
 use stdClass;
 use SuperKernel\Annotator\Model\AttributeMetadata;
+use SuperKernel\Context\DiagnosticContext;
 use SuperKernel\Contract\ExceptionDispatcherInterface;
 use SuperKernel\Contract\StdoutLoggerInterface;
 use SuperKernel\ExceptionDispatcher\Registry\ExceptionHandlerProvider;
@@ -58,8 +59,94 @@ final class OnRequestCallbackTest extends TestCase
     {
         RequestContext::clear();
         ResponseContext::clear();
+        DiagnosticContext::clear();
 
         parent::tearDown();
+    }
+
+    /** @throws Throwable When fixture setup or the operation under test throws */
+    public function testNamesTheRequestInDiagnosticFieldsWhileItIsHandled(): void
+    {
+        $request = new Request();
+        $request->server = [
+            'request_method'  => 'patch',
+            'request_uri'     => "/orders/a b\x1b",
+            'query_string'    => 'token=secret',
+            'server_protocol' => 'HTTP/1.0',
+        ];
+        $handler = new class() implements RequestHandlerInterface {
+            /** @var array<string, string> */
+            public array $fields = [];
+
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                $this->fields = DiagnosticContext::all();
+
+                return new PsrResponse(body: 'patched');
+            }
+        };
+        $response = $this->createMock(Response::class);
+        $response->expects(self::once())->method('status')->with(200, 'OK')->willReturn(true);
+        $response->expects(self::never())->method('header');
+        $response->expects(self::once())->method('end')->with('patched')->willReturn(true);
+        DiagnosticContext::set('tenant.id', 'acme');
+
+        $this->requestCallback($handler)($request, $response);
+
+        self::assertSame([
+            'tenant.id'           => 'acme',
+            'http.request.method' => 'PATCH',
+            'url.path'            => '/orders/a%20b%1B',
+        ], $handler->fields);
+        self::assertSame([
+            'tenant.id' => 'acme',
+        ], DiagnosticContext::all());
+    }
+
+    /** @throws Throwable When fixture setup or the operation under test throws */
+    public function testNamesARequestThatAdaptationRejects(): void
+    {
+        $request = new Request();
+        $request->server = [
+            'request_method'  => 'GET',
+            'request_uri'     => '/missing',
+            'server_protocol' => 'HTTP/1.1',
+        ];
+        $handler = $this->createMock(RequestHandlerInterface::class);
+        $handler->expects(self::never())->method('handle');
+        $exceptions = new RecordingExceptionDispatcher();
+        $httpHandler = $this->createMock(StoppableHttpExceptionHandlerInterface::class);
+        $httpHandler->expects(self::once())->method('handle')->willReturnCallback(
+            static function (Throwable $throwable, ResponseInterface $fallback): ResponseInterface {
+                TestCase::assertInstanceOf(HttpException::class, $throwable);
+                TestCase::assertSame(400, $throwable->statusCode);
+                TestCase::assertFalse(RequestContext::has());
+                TestCase::assertSame([
+                    'http.request.method' => 'GET',
+                    'url.path'            => '/missing',
+                ], DiagnosticContext::all());
+
+                return $fallback;
+            },
+        );
+        $httpHandler->expects(self::once())->method('isPropagationStopped')->willReturn(true);
+        $response = $this->createMock(Response::class);
+        $response->expects(self::once())->method('status')->with(400, 'Bad Request')->willReturn(true);
+        $response->expects(self::once())->method('header')
+            ->with('Content-Type', [
+                'text/plain; charset=utf-8',
+            ], false)->willReturn(true);
+        $response->expects(self::once())->method('end')->with('Bad Request')->willReturn(true);
+
+        $this->requestCallback($handler, $exceptions, httpHandlers: [
+            $httpHandler::class => [
+                new AttributeMetadata(new HttpExceptionHandler()),
+                $httpHandler,
+            ],
+        ])($request, $response);
+
+        self::assertSame([], $exceptions->dispatches);
+        self::assertSame([], DiagnosticContext::all());
     }
 
     /** @throws Throwable When fixture setup or the operation under test throws */
@@ -346,7 +433,27 @@ final class OnRequestCallbackTest extends TestCase
     }
 
     /** @throws Throwable When fixture setup or the operation under test throws */
-    public function testPreservesTheHttpExceptionResponseWhenNoHttpHandlerMatches(): void
+    public function testReportsAnUnhandledHttpExceptionOfTheServer(): void
+    {
+        $failure = new HttpException(503, 'Maintenance');
+        $exceptions = new RecordingExceptionDispatcher();
+        $response = $this->createMock(Response::class);
+        $response->expects(self::once())->method('status')->with(503, 'Service Unavailable')->willReturn(true);
+        $response->expects(self::once())->method('header')
+            ->with('Content-Type', [
+                'text/plain; charset=utf-8',
+            ], false)->willReturn(true);
+        $response->expects(self::once())->method('end')->with('Maintenance')->willReturn(true);
+
+        $this->requestCallback(self::throwingHandler($failure), $exceptions)(new Request(), $response);
+
+        self::assertSame([
+            $failure,
+        ], $exceptions->dispatches);
+    }
+
+    /** @throws Throwable When fixture setup or the operation under test throws */
+    public function testAnswersAnUnhandledClientErrorWithoutReportingIt(): void
     {
         $failure = new HttpException(422, 'Unprocessable', [
             'X-Recovery' => 'http-exception',
@@ -372,9 +479,7 @@ final class OnRequestCallbackTest extends TestCase
         self::assertSame([
             'text/plain; charset=utf-8',
         ], $headers['Content-Type']);
-        self::assertSame([
-            $failure,
-        ], $exceptions->dispatches);
+        self::assertSame([], $exceptions->dispatches);
         self::assertFalse(RequestContext::has());
         self::assertFalse(ResponseContext::has());
     }

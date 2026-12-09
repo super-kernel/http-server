@@ -90,7 +90,8 @@ curl http://127.0.0.1:9600/greetings/Ada
 
 - 在 `Mode::Coroutine` 之外，每个以 `Protocol::Http` 或 `Protocol::WebSocket` 配置的监听器都会获得本包的 `request` 回调，即使没有控制器也是如此。如果该回调已经被设置，服务器不会启动：`SuperKernel\HttpServer\Exception\RequestCallbackRegistrationException` 报告 `Unable to claim the HTTP request callback for the configured Swoole service "<name>".` 带有非空 `Upgrade` 头的请求不会由本包处理，因此 WebSocket 握手会到达 WebSocket 代码。
 - 未知路径以 `404 Not Found` 应答，错误的方法以带有一个 `Allow` 头的 `405 Method Not Allowed` 应答，均为纯文本，除非该监听器的某个异常处理器以自己的响应停止处理链。
-- 没有处理器停止的异常会被记录，并以不含细节的 `500 Internal Server Error` 应答；`HttpException` 保留它的状态、消息和头。失败的请求永远不会结束工作进程，也不会影响其他请求。
+- 没有处理器停止的异常会被记录，并以不含细节的 `500 Internal Server Error` 应答。`HttpException` 保留它的状态、消息和头，只有状态为 `500` 及以上时才会被记录；客户端错误，例如路由产生的 `404` 或 `405`，只应答而不写日志。失败的请求永远不会结束工作进程，也不会影响其他请求。
+- 处理请求期间，`SuperKernel\Context\DiagnosticContext` 保存 `http.request.method` 和 `url.path`（路径经过百分号编码，不含查询字符串），因此 SuperKernel 日志器会在每条记录中标明这个请求，例如 `[ERROR] RuntimeException: Order 42 could not be loaded. in /app/src/Controller/OrderController.php:31 http.request.method=GET url.path=/orders/42`。这些字段来自请求行，所以因 `Host` 被拒绝的请求也带有它们；请求结束时它们会被移除，请求中启动的协程不带有它们。
 - 无效的、重复的或（在 HTTP/1.1 中）缺失的 `Host` 头会在路由和中间件之前以 `400 Bad Request` 应答。
 - 路由路径 `''` 在控制器前缀本身上应答，路由路径 `/` 在前缀后接一个斜杠的路径上应答：对于 `#[Controller('/user')]`，它们分别应答 `/user` 和 `/user/`。
 - 无法转换为动作参数类型的路由值（例如 `int` 参数收到的 `abc`，或未知的回退枚举值）以 `400 Bad Request` 应答；监听器的异常处理器收到的是状态为 `400` 的 `HttpException`。名称与路由变量相同、但类型永远无法接收值的参数（例如不是回退枚举的类）会使服务器在启动时停止，消息为 `Route parameter $<name> of <class>::<method>() has type <type>, which cannot receive a route value.`

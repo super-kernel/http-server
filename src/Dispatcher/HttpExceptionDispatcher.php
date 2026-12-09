@@ -10,6 +10,7 @@ use SuperKernel\ExceptionDispatcher\Attribute\ExceptionHandler;
 use SuperKernel\ExceptionDispatcher\Registry\ExceptionHandlerRegistration;
 use SuperKernel\HttpMessage\Response;
 use SuperKernel\HttpServer\Contract\HttpExceptionHandlerInterface;
+use SuperKernel\HttpServer\Exception\HttpException;
 use SuperKernel\HttpServer\Exception\InvalidHttpDeclarationException;
 use Throwable;
 
@@ -71,6 +72,8 @@ final readonly class HttpExceptionDispatcher
 
     /**
      * Contains dispatch failures at the native request boundary; internal callers use dispatch() to propagate them.
+     * An HttpException below 500 that no handler stops is answered without being reported, because it describes the
+     * request rather than a failure of the server.
      *
      * @return ResponseInterface An explicitly recovered response or a fresh, safe fallback for this request
      */
@@ -84,10 +87,12 @@ final readonly class HttpExceptionDispatcher
                 $response,
             );
         } catch (Throwable $failure) {
-            try {
-                $this->exceptionDispatcher->dispatch($failure);
-            } catch (Throwable) {
-                // Reporting must not turn a request failure into a worker failure.
+            if ($failure !== $throwable || !$throwable instanceof HttpException || 500 <= $throwable->statusCode) {
+                try {
+                    $this->exceptionDispatcher->dispatch($failure);
+                } catch (Throwable) {
+                    // Reporting must not turn a request failure into a worker failure.
+                }
             }
         }
 
