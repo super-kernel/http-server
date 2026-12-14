@@ -60,8 +60,7 @@ final readonly class GreetingController
 构建项目，启动它，然后在另一个终端中发送请求：
 
 ```bash
-skernel build
-php bin/bootstrap.php swoole:start
+skernel run swoole:start
 curl http://127.0.0.1:9600/greetings/Ada
 ```
 

@@ -60,8 +60,7 @@ final readonly class GreetingController
 Build the project, start it, and send a request from another terminal:
 
 ```bash
-skernel build
-php bin/bootstrap.php swoole:start
+skernel run swoole:start
 curl http://127.0.0.1:9600/greetings/Ada
 ```
 
