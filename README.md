@@ -99,7 +99,7 @@ It prints `{"greeting":"Hello, Ada!"}`, sent with `Content-Type: application/jso
 
 ## Documentation
 
-The developer documentation covers routes, results, middleware, exception handlers, streaming, request conversion, the pipeline outside the server, and what not to do: [SuperKernel HTTP Server](https://github.com/super-kernel/.github/blob/main/docs/components/http-server.md).
+The developer documentation covers routes, results, middleware, exception handlers, streaming, request conversion, the pipeline outside the server, and what not to do: [SuperKernel HTTP Server](https://github.com/super-kernel/.github/blob/main/docs/en/components/http-server.md).
 
 ## License
 

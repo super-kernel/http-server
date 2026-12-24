@@ -99,7 +99,7 @@ curl http://127.0.0.1:9600/greetings/Ada
 
 ## 文档
 
-开发者文档介绍了路由、结果、中间件、异常处理器、流式响应、请求转换、在服务器之外使用流水线以及不要这样做的事项：[SuperKernel HTTP Server](https://github.com/super-kernel/.github/blob/main/docs/components/http-server.zh-CN.md)。
+开发者文档介绍了路由、结果、中间件、异常处理器、流式响应、请求转换、在服务器之外使用流水线以及不要这样做的事项：[SuperKernel HTTP Server](https://github.com/super-kernel/.github/blob/main/docs/zh-CN/components/http-server.md)。
 
 ## 许可证
 
