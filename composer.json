@@ -23,6 +23,7 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95.27",
         "phpunit/phpunit": "^13.4.5",
+        "super-kernel/testing": "self.version",
         "swoole/ide-helper": "^6.2.3"
     },
     "autoload": {

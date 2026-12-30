@@ -11,9 +11,7 @@ use Psr\Http\Message\ResponseInterface;
 use ReflectionProperty;
 use RuntimeException;
 use SuperKernel\Annotator\Model\AttributeMetadata;
-use SuperKernel\ExceptionDispatcher\ExceptionDispatcher;
 use SuperKernel\ExceptionDispatcher\Registry\ExceptionHandlerProvider;
-use SuperKernel\ExceptionDispatcher\Reporter\FallbackExceptionReporter;
 use SuperKernel\HttpMessage\Context\RequestContext;
 use SuperKernel\HttpMessage\Context\ResponseContext;
 use SuperKernel\HttpMessage\Response;
@@ -41,6 +39,7 @@ use SuperKernel\HttpServer\Tests\Fixture\RecordingStdoutLogger;
 use SuperKernel\HttpServer\Tests\Fixture\ServerRecordingMiddleware;
 use SuperKernel\HttpServer\Tests\Fixture\TestAnnotationCollector;
 use SuperKernel\HttpServer\Tests\Fixture\TestContainer;
+use SuperKernel\HttpServer\Tests\Support\GenericExceptionDispatcher;
 use Swoole\Http\Request as SwooleRequest;
 use Swoole\Http\Response as SwooleResponse;
 use Throwable;
@@ -198,7 +197,7 @@ final class RoutingFailureTest extends TestCase
         $provider = new ExceptionHandlerProvider($collector, new TestContainer($handlers));
         $factory = new HttpExceptionDispatcherFactory(
             $provider,
-            new ExceptionDispatcher($provider, new FallbackExceptionReporter($logger)),
+            GenericExceptionDispatcher::create($provider, $logger),
         );
         $middleware = new MiddlewareProvider(new TestContainer([]), new ResponseConverter(), $factory);
         $handler = new RequestHandlerProvider(

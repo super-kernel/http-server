@@ -8,9 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use SuperKernel\Annotator\Model\AttributeMetadata;
-use SuperKernel\ExceptionDispatcher\ExceptionDispatcher;
 use SuperKernel\ExceptionDispatcher\Registry\ExceptionHandlerProvider;
-use SuperKernel\ExceptionDispatcher\Reporter\FallbackExceptionReporter;
 use SuperKernel\HttpMessage\Context\RequestContext;
 use SuperKernel\HttpMessage\Context\ResponseContext;
 use SuperKernel\HttpMessage\Response;
@@ -44,6 +42,7 @@ use SuperKernel\HttpServer\Tests\Fixture\RouteRecordingMiddleware;
 use SuperKernel\HttpServer\Tests\Fixture\ServerRecordingMiddleware;
 use SuperKernel\HttpServer\Tests\Fixture\TestAnnotationCollector;
 use SuperKernel\HttpServer\Tests\Fixture\TestContainer;
+use SuperKernel\HttpServer\Tests\Support\GenericExceptionDispatcher;
 use SuperKernel\Reflector\Provider\ReflectorProvider;
 use Swoole\Http\Request as SwooleRequest;
 use Swoole\Http\Response as SwooleResponse;
@@ -550,12 +549,7 @@ final class HttpRequestPipelineTest extends TestCase
             RecordingHttpExceptionHandler::class => new RecordingHttpExceptionHandler($log),
         ]);
         $provider = new ExceptionHandlerProvider($collector, $container);
-        $exceptionDispatcher = new ExceptionDispatcher(
-            $provider,
-            new FallbackExceptionReporter(
-                new NullStdoutLogger(),
-            ),
-        );
+        $exceptionDispatcher = GenericExceptionDispatcher::create($provider, new NullStdoutLogger());
 
         return new HttpExceptionDispatcherFactory($provider, $exceptionDispatcher);
     }
