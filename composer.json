@@ -18,8 +18,7 @@
         "super-kernel/exception-dispatcher": "self.version",
         "super-kernel/http-message": "self.version",
         "super-kernel/reflector": "self.version",
-        "super-kernel/server": "self.version",
-        "super-kernel/support": "self.version"
+        "super-kernel/server": "self.version"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95.27",

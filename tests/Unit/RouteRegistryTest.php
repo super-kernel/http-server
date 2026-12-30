@@ -46,12 +46,12 @@ final class RouteRegistryTest extends TestCase
     public function testAllowsTheSameRouteOnDifferentNamedServers(): void
     {
         $httpController = new AttributeMetadata(new Controller(
-            prefix : '/api',
-            server : 'http',
+            prefix   : '/api',
+            listener : 'http',
         ));
         $adminController = new AttributeMetadata(new Controller(
-            prefix : '/api',
-            server : 'admin',
+            prefix   : '/api',
+            listener : 'admin',
         ));
         $mapping = new AttributeMetadata(new RequestMapping(
             path   : '/widgets/{id:\\d+}',

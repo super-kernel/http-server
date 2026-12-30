@@ -25,6 +25,7 @@ use function ltrim;
 use function rtrim;
 use function sprintf;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final readonly class RouteRegistry
 {
     /** @var array<non-empty-string, Dispatcher> */
@@ -108,7 +109,7 @@ final readonly class RouteRegistry
                         }
                     }
 
-                    $serverRoutes[$controller->server][] = [
+                    $serverRoutes[$controller->listener][] = [
                         'method'  => $mapping->method->value,
                         'path'    => $path,
                         'handler' => new RouteDefinition(

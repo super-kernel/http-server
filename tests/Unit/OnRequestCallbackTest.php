@@ -421,7 +421,7 @@ final class OnRequestCallbackTest extends TestCase
             httpHandlers: [
                 $httpHandler::class => [
                     new AttributeMetadata(new HttpExceptionHandler(
-                        name : 'admin',
+                        listener : 'admin',
                     )),
                     $httpHandler,
                 ],

@@ -51,10 +51,10 @@ final class HttpAttributeContractTest extends TestCase
         self::assertSame(HttpMethod::Post, $mapping->method);
         self::assertSame(HttpMethod::Get, new RequestMapping('/widgets')->method);
         self::assertSame('', new Controller()->prefix);
-        self::assertSame('http', new Controller()->server);
-        self::assertSame('admin', new Controller(server: 'admin')->server);
-        self::assertNull(new Middleware()->name);
-        self::assertSame('http', new Middleware(name: 'http')->name);
+        self::assertSame('http', new Controller()->listener);
+        self::assertSame('admin', new Controller(listener: 'admin')->listener);
+        self::assertNull(new Middleware()->listener);
+        self::assertSame('http', new Middleware(listener: 'http')->listener);
         self::assertSame([
             self::class,
         ], new Middlewares([
@@ -84,14 +84,14 @@ final class HttpAttributeContractTest extends TestCase
         $native = $reflection->getAttributes(Attribute::class, ReflectionAttribute::IS_INSTANCEOF);
         $constructor = $reflection->getConstructor();
         $default = new HttpExceptionHandler();
-        $named = new HttpExceptionHandler(name: 'admin');
+        $named = new HttpExceptionHandler(listener: 'admin');
 
         self::assertTrue($reflection->isSubclassOf(BaseExceptionHandler::class));
         self::assertCount(1, $native);
         self::assertSame(Attribute::TARGET_CLASS, $native[0]->newInstance()->flags);
         self::assertNotNull($constructor);
         self::assertCount(3, $constructor->getParameters());
-        self::assertSame('name', $constructor->getParameters()[0]->getName());
+        self::assertSame('listener', $constructor->getParameters()[0]->getName());
         self::assertSame('string', (string) $constructor->getParameters()[0]->getType());
         self::assertSame('http', $constructor->getParameters()[0]->getDefaultValue());
         self::assertSame('priority', $constructor->getParameters()[1]->getName());
@@ -102,32 +102,32 @@ final class HttpAttributeContractTest extends TestCase
             RuntimeException::class,
             new HttpExceptionHandler(exception: RuntimeException::class)->exception,
         );
-        self::assertSame('http', $default->name);
-        self::assertSame('admin', $named->name);
+        self::assertSame('http', $default->listener);
+        self::assertSame('admin', $named->listener);
         self::assertSame(Throwable::class, $default->exception);
         self::assertSame(10, new HttpExceptionHandler(priority: 10)->priority);
     }
 
-    public function testHttpExceptionHandlerRejectsAnEmptyServerName(): void
+    public function testHttpExceptionHandlerRejectsAnEmptyListenerName(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains('exception-handler service name must be non-empty');
+        $this->expectExceptionMessageIs('HTTP exception-handler listener name must be non-empty.');
 
-        new HttpExceptionHandler(name: '');
+        new HttpExceptionHandler(listener: '');
     }
 
-    public function testControllerRejectsAnEmptyServerName(): void
+    public function testControllerRejectsAnEmptyListenerName(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains('server name must be non-empty');
+        $this->expectExceptionMessageIs('HTTP controller listener name must be non-empty.');
 
-        new Controller(server: '');
+        new Controller(listener: '');
     }
 
-    public function testMiddlewareRejectsAnEmptyOptionalServerName(): void
+    public function testMiddlewareRejectsAnEmptyOptionalListenerName(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains('server name must be non-empty');
+        $this->expectExceptionMessageIs('HTTP middleware listener name must be non-empty when provided.');
 
         new Middleware('');
     }

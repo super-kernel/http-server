@@ -11,12 +11,12 @@ use InvalidArgumentException;
 final readonly class Controller
 {
     /**
-     * @param non-empty-string $server
+     * @param non-empty-string $listener The name of the Server listener whose requests the controller serves
      */
-    public function __construct(public string $prefix = '', public string $server = 'http')
+    public function __construct(public string $prefix = '', public string $listener = 'http')
     {
-        if ('' === $server) {
-            throw new InvalidArgumentException('HTTP controller server name must be non-empty.');
+        if ('' === $listener) {
+            throw new InvalidArgumentException('HTTP controller listener name must be non-empty.');
         }
     }
 }

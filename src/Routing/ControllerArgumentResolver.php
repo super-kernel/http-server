@@ -18,6 +18,7 @@ use SuperKernel\HttpServer\Exception\InvalidHttpDeclarationException;
 use function is_a;
 use function sprintf;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final readonly class ControllerArgumentResolver
 {
     public function __construct(private ContainerInterface $container, private ReflectorInterface $reflector)

@@ -170,7 +170,7 @@ final class RoutingFailureTest extends TestCase
             }
             $declarations[$primary::class] = [
                 new AttributeMetadata(new HttpExceptionHandler(
-                    name: 'other-listener' === $scenario ? 'admin' : 'http',
+                    listener: 'other-listener' === $scenario ? 'admin' : 'http',
                     priority: 100,
                     exception: match ($scenario) {
                         'unmatched' => LogicException::class,

@@ -41,7 +41,7 @@ final readonly class HttpExceptionDispatcherFactory
 
             /** @var HttpExceptionHandler $declaration */
             $declaration = $registration->declaration;
-            $handlersByName[$declaration->name][] = $registration;
+            $handlersByName[$declaration->listener][] = $registration;
         }
 
         $this->dispatchersByName = array_map(

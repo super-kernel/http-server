@@ -13,13 +13,17 @@ use Throwable;
 final readonly class HttpExceptionHandler extends ExceptionHandler
 {
     /**
-     * @param non-empty-string        $name
+     * @param non-empty-string        $listener  The name of the Server listener whose exceptions it handles
      * @param class-string<Throwable> $exception
      */
-    public function __construct(public string $name = 'http', int $priority = 0, string $exception = Throwable::class)
+    public function __construct(
+        public string $listener = 'http',
+        int           $priority = 0,
+        string        $exception = Throwable::class,
+    )
     {
-        if ('' === $name) {
-            throw new InvalidArgumentException('HTTP exception-handler service name must be non-empty.');
+        if ('' === $listener) {
+            throw new InvalidArgumentException('HTTP exception-handler listener name must be non-empty.');
         }
 
         parent::__construct($exception, $priority);

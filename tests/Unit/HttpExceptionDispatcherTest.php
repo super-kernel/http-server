@@ -278,7 +278,7 @@ final class HttpExceptionDispatcherTest extends TestCase
                 priority : 100,
             )),
             $wrongService::class => new AttributeMetadata(new HttpExceptionHandler(
-                name     : 'admin',
+                listener : 'admin',
                 priority : 200,
             )),
             $conditional::class => new AttributeMetadata(new HttpExceptionHandler(
@@ -506,7 +506,7 @@ final class HttpExceptionDispatcherTest extends TestCase
 
         self::dispatcher([
             'Handler' => new AttributeMetadata(new HttpExceptionHandler(
-                name : 'admin',
+                listener : 'admin',
             )),
         ], [
             'Handler' => new stdClass(),
@@ -549,7 +549,7 @@ final class HttpExceptionDispatcherTest extends TestCase
                     ],
                     $admin::class => [
                         new AttributeMetadata(new HttpExceptionHandler(
-                            name     : 'admin',
+                            listener : 'admin',
                             priority : 50,
                         )),
                     ],

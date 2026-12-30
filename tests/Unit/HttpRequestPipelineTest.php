@@ -428,12 +428,12 @@ final class HttpRequestPipelineTest extends TestCase
     ): TestAnnotationCollector
     {
         $controller = new AttributeMetadata(new Controller(
-            prefix : '/api',
-            server : $controllerServer,
+            prefix   : '/api',
+            listener : $controllerServer,
         ));
         $globalMiddleware = new AttributeMetadata(new Middleware());
         $serverMiddleware = new AttributeMetadata(new Middleware(
-            name : 'http',
+            listener : 'http',
         ));
         $routeMiddlewares = new AttributeMetadata(new Middlewares(
             middlewares : [
@@ -474,7 +474,7 @@ final class HttpRequestPipelineTest extends TestCase
 
         if ($withExceptionHandlers) {
             $exceptionHandler = new AttributeMetadata(new HttpExceptionHandler(
-                name      : $exceptionHandlerName,
+                listener  : $exceptionHandlerName,
                 exception : $exceptionHandlerException,
             ));
             $classesByAttribute[HttpExceptionHandler::class] = [

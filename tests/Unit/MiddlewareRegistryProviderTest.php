@@ -76,7 +76,7 @@ final class MiddlewareRegistryProviderTest extends TestCase
                     ],
                     ServerRecordingMiddleware::class => [
                         new AttributeMetadata(new Middleware(
-                            name : 'http',
+                            listener : 'http',
                         )),
                     ],
                 ],
@@ -150,7 +150,7 @@ final class MiddlewareRegistryProviderTest extends TestCase
     public function testRejectsAnnotatedClassThatIsNotPsrMiddleware(): void
     {
         $middleware = new AttributeMetadata(new Middleware(
-            name : 'http',
+            listener : 'http',
         ));
         $collector = new TestAnnotationCollector(classesByAttribute: [
             Middleware::class => [

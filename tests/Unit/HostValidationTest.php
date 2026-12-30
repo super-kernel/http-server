@@ -86,7 +86,7 @@ final class HostValidationTest extends TestCase
             HttpExceptionHandler::class => [
                 $exceptionHandler::class => [
                     new AttributeMetadata(new HttpExceptionHandler(
-                        name: $handled ? 'http' : 'other',
+                        listener: $handled ? 'http' : 'other',
                         exception: HttpException::class,
                     )),
                 ],

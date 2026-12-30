@@ -23,6 +23,7 @@ use function is_array;
 use function is_string;
 use function sprintf;
 
+/** @internal The container binds it to RequestHandlerInterface; inject that interface instead. */
 #[Provider(RequestHandlerInterface::class)]
 final readonly class RequestHandlerProvider implements RequestHandlerInterface
 {

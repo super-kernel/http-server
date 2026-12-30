@@ -29,6 +29,7 @@ use function get_debug_type;
 use function implode;
 use function sprintf;
 
+/** @internal The container binds it to MiddlewareInterface for the pipeline; declare #[Middleware] instead. */
 #[Provider(MiddlewareInterface::class)]
 final readonly class MiddlewareProvider implements MiddlewareInterface
 {

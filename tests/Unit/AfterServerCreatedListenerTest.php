@@ -6,19 +6,18 @@ namespace SuperKernel\HttpServer\Tests\Unit;
 
 use Closure;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionClass;
+use ReflectionException;
 use ReflectionFunction;
 use SuperKernel\Attribute\Listener;
-use SuperKernel\Context\ApplicationContext;
-use SuperKernel\Contract\ContainerInterface;
 use SuperKernel\Contract\ListenerInterface;
-use SuperKernel\Di\Resolver\MethodResolver;
 use SuperKernel\ExceptionDispatcher\Registry\ExceptionHandlerProvider;
 use SuperKernel\HttpServer\Callbacks\OnRequestCallback;
 use SuperKernel\HttpServer\Exception\RequestCallbackRegistrationException;
 use SuperKernel\HttpServer\Factory\HttpExceptionDispatcherFactory;
-use SuperKernel\HttpServer\Listener\BeforeServerStartListener;
+use SuperKernel\HttpServer\Listener\AfterServerCreatedListener;
 use SuperKernel\HttpServer\Request\SwooleRequestAdapter;
 use SuperKernel\HttpServer\Response\SwooleResponseEmitter;
 use SuperKernel\HttpServer\Tests\Fixture\NativeServer;
@@ -37,47 +36,31 @@ use Throwable;
 /**
  * @psalm-import-type ListenerConfiguration from SwooleServerConfigInterface
  */
-final class BeforeServerStartListenerTest extends TestCase
+final class AfterServerCreatedListenerTest extends TestCase
 {
+    private TestContainer $container;
+
     /** @throws Throwable When fixture setup or a supplied test callback fails */
     protected function setUp(): void
     {
         parent::setUp();
 
-        $exceptionDispatcher = new NullExceptionDispatcher();
         $httpExceptionDispatcherFactory = new HttpExceptionDispatcherFactory(
             new ExceptionHandlerProvider(new TestAnnotationCollector(), new TestContainer([])),
-            $exceptionDispatcher,
+            new NullExceptionDispatcher(),
         );
-        $container = new TestContainer([
+        $this->container = new TestContainer([
             RequestHandlerInterface::class        => $this->createStub(RequestHandlerInterface::class),
             SwooleRequestAdapter::class           => new SwooleRequestAdapter(),
             SwooleResponseEmitter::class          => new SwooleResponseEmitter(new NullStdoutLogger()),
             HttpExceptionDispatcherFactory::class => $httpExceptionDispatcherFactory,
         ]);
-        // make() and MethodResolver deliberately retain the SuperKernel extension contract.
-        $diContainer = new readonly class($container) implements ContainerInterface {
-            public function __construct(private TestContainer $entries)
-            {
-            }
-
-            public function get(string $id): object
-            {
-                return $this->entries->get($id);
-            }
-
-            public function has(string $id): bool
-            {
-                return $this->entries->has($id);
-            }
-        };
-        $container->set(MethodResolver::class, new MethodResolver($diContainer));
-        ApplicationContext::setContainer($diContainer);
     }
 
+    /** @throws ReflectionException When the listener's declaration cannot be reflected */
     public function testDeclaresTheSharedListenerContract(): void
     {
-        $reflection = new ReflectionClass(BeforeServerStartListener::class);
+        $reflection = new ReflectionClass(AfterServerCreatedListener::class);
         $attributes = $reflection->getAttributes(Listener::class);
         $constructor = $reflection->getConstructor();
 
@@ -86,12 +69,14 @@ final class BeforeServerStartListenerTest extends TestCase
         self::assertTrue($reflection->implementsInterface(ListenerInterface::class));
         self::assertCount(1, $attributes);
         self::assertSame(0, $attributes[0]->newInstance()->priority);
-        self::assertNull($constructor);
+        self::assertNotNull($constructor);
+        self::assertCount(1, $constructor->getParameters());
+        self::assertSame(ContainerInterface::class, (string) $constructor->getParameters()[0]->getType());
         self::assertSame(
             [
                 AfterServerCreated::class,
             ],
-            new BeforeServerStartListener()->listen(),
+            new AfterServerCreatedListener($this->container)->listen(),
         );
     }
 
@@ -99,7 +84,7 @@ final class BeforeServerStartListenerTest extends TestCase
     public function testClaimsRequestCallbackOnTheMainNativeServer(): void
     {
         $server = new NativeServer();
-        $listener = new BeforeServerStartListener();
+        $listener = new AfterServerCreatedListener($this->container);
 
         $listener->process($this->event($server));
 
@@ -113,7 +98,7 @@ final class BeforeServerStartListenerTest extends TestCase
     public function testClaimsRequestCallbackOnAnAdditionalNativePort(): void
     {
         $server = new NativeServerPort();
-        $listener = new BeforeServerStartListener();
+        $listener = new AfterServerCreatedListener($this->container);
 
         $listener->process($this->event($server));
 
@@ -128,7 +113,7 @@ final class BeforeServerStartListenerTest extends TestCase
     {
         $main = new NativeServer();
         $port = new NativeServerPort();
-        $listener = new BeforeServerStartListener();
+        $listener = new AfterServerCreatedListener($this->container);
 
         $listener->process($this->event($main));
         $listener->process(new AfterServerCreated(
@@ -168,7 +153,7 @@ final class BeforeServerStartListenerTest extends TestCase
             {
             }
         };
-        $listener = new BeforeServerStartListener();
+        $listener = new AfterServerCreatedListener($this->container);
 
         $listener->process($this->event($server));
 
@@ -178,7 +163,7 @@ final class BeforeServerStartListenerTest extends TestCase
     public function testLeavesARawNativeServiceUnchanged(): void
     {
         $server = new NativeServer();
-        $listener = new BeforeServerStartListener();
+        $listener = new AfterServerCreatedListener($this->container);
 
         $listener->process(new AfterServerCreated(
             $server,
@@ -197,7 +182,7 @@ final class BeforeServerStartListenerTest extends TestCase
         $server = new NativeServer();
         $callback = static fn(): string => 'owned';
         self::assertTrue($server->on(Constant::EVENT_REQUEST, $callback));
-        $listener = new BeforeServerStartListener();
+        $listener = new AfterServerCreatedListener($this->container);
 
         try {
             $listener->process($this->event($server));
@@ -211,7 +196,7 @@ final class BeforeServerStartListenerTest extends TestCase
 
     public function testReportsNativeRegistrationFailure(): void
     {
-        $listener = new BeforeServerStartListener();
+        $listener = new AfterServerCreatedListener($this->container);
 
         $this->expectException(RequestCallbackRegistrationException::class);
         $this->expectExceptionMessageIsOrContains('configured Swoole service "http"');
