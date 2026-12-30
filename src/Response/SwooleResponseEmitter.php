@@ -18,6 +18,8 @@ use function strtolower;
 /**
  * Emits a PSR-7 response through a Swoole response: a regular file through sendfile(), a seekable body of known size
  * in one terminal write, and every other body as chunks written while they are read.
+ *
+ * @internal part of the request pipeline, not of the package's API
  */
 final readonly class SwooleResponseEmitter
 {

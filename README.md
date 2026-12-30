@@ -70,20 +70,20 @@ It prints `{"greeting":"Hello, Ada!"}`, sent with `Content-Type: application/jso
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `SuperKernel\HttpServer\Attribute\Controller` | Attribute | Declares a controller with a route prefix and the listener it serves, `http` by default. |
+| `SuperKernel\HttpServer\Attribute\Controller` | Attribute | Declares a controller with a route prefix and, as `listener:`, the listener it serves, `http` by default. |
 | `SuperKernel\HttpServer\Attribute\RequestMapping` | Attribute | Maps a public action to a path and an HTTP method; repeatable. |
 | `SuperKernel\HttpServer\Constants\HttpMethod` | Enum | The HTTP methods a route accepts, `Get` by default. |
-| `SuperKernel\HttpServer\Attribute\Middleware` | Attribute | Declares middleware for every listener, or for the listener it names. |
+| `SuperKernel\HttpServer\Attribute\Middleware` | Attribute | Declares middleware for every listener, or for the one that `listener:` names. |
 | `SuperKernel\HttpServer\Attribute\Middlewares` | Attribute | Lists middleware for the routes of one controller. |
 | `Psr\Http\Server\MiddlewareInterface` | Interface | Implemented by every middleware. |
-| `SuperKernel\HttpServer\Attribute\HttpExceptionHandler` | Attribute | Declares an exception handler for a listener, with a priority and the exception it handles. |
+| `SuperKernel\HttpServer\Attribute\HttpExceptionHandler` | Attribute | Declares an exception handler for the listener that `listener:` names, `http` by default, with a priority and the exception it handles. |
 | `SuperKernel\HttpServer\Contract\HttpExceptionHandlerInterface` | Interface | Implemented by an exception handler; `handle()` returns a response. |
 | `SuperKernel\HttpServer\Contract\StoppableHttpExceptionHandlerInterface` | Interface | Lets a handler end the chain with its response. |
-| `SuperKernel\HttpServer\Exception\HttpException` | Class | An exception with an HTTP status, message, and headers. |
+| `SuperKernel\HttpServer\Exception\HttpException` | Class | An exception with an HTTP status, message, headers, and an optional previous exception. |
 | `SuperKernel\HttpServer\Factory\HttpExceptionDispatcherFactory` | Class | `forListener()` returns the exception handler chain of a listener. |
 | `SuperKernel\HttpServer\Dispatcher\HttpExceptionDispatcher` | Class | Runs a handler chain; `dispatch()` rethrows when no handler stops it. |
 | `Psr\Http\Server\RequestHandlerInterface` | Interface | Provided by the container as the routing and middleware pipeline. |
-| `SuperKernel\HttpServer\Constants\RequestAttributeName` | Enum | The request attribute that carries the listener's configuration. |
+| `SuperKernel\HttpServer\Constants\RequestAttributeName` | Enum | The request attribute that carries the listener's configuration; the package's other request attributes are internal. |
 
 ## Behavior to know
 

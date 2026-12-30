@@ -9,6 +9,7 @@ use SuperKernel\HttpServer\Exception\InvalidHttpDeclarationException;
 
 use function in_array;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final readonly class Dispatched
 {
     /**

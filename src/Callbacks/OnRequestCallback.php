@@ -26,6 +26,8 @@ use function trim;
 
 /**
  * @psalm-import-type ListenerConfiguration from SwooleServerConfigInterface
+ *
+ * @internal part of the request pipeline, not of the package's API
  */
 final readonly class OnRequestCallback
 {

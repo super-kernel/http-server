@@ -25,6 +25,7 @@ use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final readonly class ResponseConverter
 {
     /**

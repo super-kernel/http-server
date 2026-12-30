@@ -9,6 +9,7 @@ use SuperKernel\HttpServer\Routing\RouteDefinition;
 
 use function array_map;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final readonly class MiddlewareRegistry
 {
     /** @var array<non-empty-string, list<MiddlewareInterface>> */

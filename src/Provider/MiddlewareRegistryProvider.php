@@ -16,6 +16,7 @@ use SuperKernel\HttpServer\Exception\InvalidHttpDeclarationException;
 use SuperKernel\HttpServer\Middleware\DeclaredMiddleware;
 use SuperKernel\HttpServer\Registry\MiddlewareRegistry;
 
+/** @internal The container calls it for MiddlewareRegistry; declare middleware with Attributes instead. */
 #[FactoryProvider(MiddlewareRegistry::class)]
 final readonly class MiddlewareRegistryProvider
 {
@@ -37,13 +38,13 @@ final readonly class MiddlewareRegistryProvider
             $declaration = $metadata->attribute();
             $middleware = DeclaredMiddleware::resolve($className, $container);
 
-            if (null === $declaration->name) {
+            if (null === $declaration->listener) {
                 $globalMiddlewares[] = $middleware;
 
                 continue;
             }
 
-            $serverMiddlewares[$declaration->name][] = $middleware;
+            $serverMiddlewares[$declaration->listener][] = $middleware;
         }
 
         $routeMiddlewares = [];

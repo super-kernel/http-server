@@ -70,20 +70,20 @@ curl http://127.0.0.1:9600/greetings/Ada
 
 | 名称 | 类别 | 用途 |
 | --- | --- | --- |
-| `SuperKernel\HttpServer\Attribute\Controller` | 注解 | 声明控制器，带有路由前缀和它服务的监听器（默认为 `http`）。 |
+| `SuperKernel\HttpServer\Attribute\Controller` | 注解 | 声明控制器，带有路由前缀和以 `listener:` 指定的它服务的监听器（默认为 `http`）。 |
 | `SuperKernel\HttpServer\Attribute\RequestMapping` | 注解 | 把公开动作映射到路径和 HTTP 方法；可重复。 |
 | `SuperKernel\HttpServer\Constants\HttpMethod` | 枚举 | 路由接受的 HTTP 方法，默认为 `Get`。 |
-| `SuperKernel\HttpServer\Attribute\Middleware` | 注解 | 为所有监听器或为它指定的监听器声明中间件。 |
+| `SuperKernel\HttpServer\Attribute\Middleware` | 注解 | 为所有监听器或为 `listener:` 指定的那个监听器声明中间件。 |
 | `SuperKernel\HttpServer\Attribute\Middlewares` | 注解 | 为一个控制器的路由列出中间件。 |
 | `Psr\Http\Server\MiddlewareInterface` | 接口 | 由每个中间件实现。 |
-| `SuperKernel\HttpServer\Attribute\HttpExceptionHandler` | 注解 | 为监听器声明异常处理器，带有优先级和它处理的异常。 |
+| `SuperKernel\HttpServer\Attribute\HttpExceptionHandler` | 注解 | 为 `listener:` 指定的监听器（默认为 `http`）声明异常处理器，带有优先级和它处理的异常。 |
 | `SuperKernel\HttpServer\Contract\HttpExceptionHandlerInterface` | 接口 | 由异常处理器实现；`handle()` 返回响应。 |
 | `SuperKernel\HttpServer\Contract\StoppableHttpExceptionHandlerInterface` | 接口 | 让处理器以它的响应结束处理链。 |
-| `SuperKernel\HttpServer\Exception\HttpException` | 类 | 带有 HTTP 状态、消息和头的异常。 |
+| `SuperKernel\HttpServer\Exception\HttpException` | 类 | 带有 HTTP 状态、消息、头和可选的前一个异常的异常。 |
 | `SuperKernel\HttpServer\Factory\HttpExceptionDispatcherFactory` | 类 | `forListener()` 返回某个监听器的异常处理链。 |
 | `SuperKernel\HttpServer\Dispatcher\HttpExceptionDispatcher` | 类 | 运行处理链；没有处理器停止它时，`dispatch()` 重新抛出异常。 |
 | `Psr\Http\Server\RequestHandlerInterface` | 接口 | 由容器提供，作为路由和中间件流水线。 |
-| `SuperKernel\HttpServer\Constants\RequestAttributeName` | 枚举 | 携带监听器配置的请求属性。 |
+| `SuperKernel\HttpServer\Constants\RequestAttributeName` | 枚举 | 携带监听器配置的请求属性；本包的其他请求属性都是内部的。 |
 
 ## 需要了解的行为
 

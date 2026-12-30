@@ -18,6 +18,7 @@ use function is_a;
 use function is_object;
 use function sprintf;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final readonly class RouteDispatcher
 {
     public function __construct(

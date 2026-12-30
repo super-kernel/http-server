@@ -24,6 +24,7 @@ use function strpos;
 use function strtoupper;
 use function substr;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final class SwooleRequestAdapter
 {
     /**
@@ -103,10 +104,10 @@ final class SwooleRequestAdapter
         return new ServerRequest(
             method: strtoupper((string) ($server['request_method'] ?? HttpMethod::Get->value)),
             uri: $uri,
-            serverParams: $server,
             headers: $headers,
             body: new ReadOnlyStream(new StringStream(false === $content ? '' : $content)),
             protocolVersion: $protocol,
+            serverParams: $server,
             cookieParams: $cookies,
             queryParams: $query,
             uploadedFiles: UploadedFileNormalizer::normalize($files),

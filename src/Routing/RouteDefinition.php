@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SuperKernel\HttpServer\Routing;
 
+/** @internal Part of the request pipeline, not of the package's API. */
 final readonly class RouteDefinition
 {
     /**
