@@ -10,9 +10,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use SuperKernel\Annotator\Model\AttributeMetadata;
-use SuperKernel\ExceptionDispatcher\ExceptionDispatcher;
 use SuperKernel\ExceptionDispatcher\Registry\ExceptionHandlerProvider;
-use SuperKernel\ExceptionDispatcher\Reporter\FallbackExceptionReporter;
 use SuperKernel\HttpMessage\Context\RequestContext;
 use SuperKernel\HttpMessage\Context\ResponseContext;
 use SuperKernel\HttpMessage\Stream\StringStream;
@@ -34,6 +32,7 @@ use SuperKernel\HttpServer\Tests\Fixture\ExampleController;
 use SuperKernel\HttpServer\Tests\Fixture\RecordingStdoutLogger;
 use SuperKernel\HttpServer\Tests\Fixture\TestAnnotationCollector;
 use SuperKernel\HttpServer\Tests\Fixture\TestContainer;
+use SuperKernel\HttpServer\Tests\Support\GenericExceptionDispatcher;
 use Swoole\Http\Request;
 use Swoole\Http\Response;
 use Throwable;
@@ -99,9 +98,9 @@ final class HostValidationTest extends TestCase
         $registrations = new ExceptionHandlerProvider($collector, new TestContainer([
             $exceptionHandler::class => $exceptionHandler,
         ]));
-        $factory = new HttpExceptionDispatcherFactory($registrations, new ExceptionDispatcher(
+        $factory = new HttpExceptionDispatcherFactory($registrations, GenericExceptionDispatcher::create(
             $registrations,
-            new FallbackExceptionReporter($logger),
+            $logger,
         ));
         $container = $this->createMock(ContainerInterface::class);
         $container->expects(self::never())->method('get');
